@@ -5,7 +5,8 @@ export const translations = {
       description: 'VEB is a next-generation procurement platform that transforms how businesses source, purchase, approve, and pay for Facility Management and MRO.',
       termsTitle: 'Terms & Conditions | VEB - Enterprise Procurement & Facility Management',
       privacyTitle: 'Privacy Policy | VEB - Enterprise Procurement & Facility Management',
-      supplierTermsTitle: 'Supplier Terms & Conditions | VEB - Enterprise Procurement & Facility Management'
+      supplierTermsTitle: 'Supplier Terms & Conditions | VEB - Enterprise Procurement & Facility Management',
+      contactTitle: 'Contact Us | VEB - Enterprise Procurement & Facility Management'
     },
     nav: {
       home: 'Home',
@@ -307,7 +308,8 @@ export const translations = {
       description: 'فيب هي منصة مشتريات متطورة تُحدث نقلة نوعية في كيفية توريد وشراء واعتماد ودفع مشتريات إدارة المرافق والصيانة والتشغيل للشركات.',
       termsTitle: 'الشروط والأحكام | فيب - إدارة المرافق والمشتريات المؤسسية',
       privacyTitle: 'سياسة الخصوصية | فيب - إدارة المرافق والمشتريات المؤسسية',
-      supplierTermsTitle: 'شروط وأحكام الموردين | فيب - إدارة المرافق والمشتريات المؤسسية'
+      supplierTermsTitle: 'شروط وأحكام الموردين | فيب - إدارة المرافق والمشتريات المؤسسية',
+      contactTitle: 'تواصل معنا | فيب - إدارة المرافق والمشتريات المؤسسية'
     },
     nav: {
       home: 'الرئيسية',

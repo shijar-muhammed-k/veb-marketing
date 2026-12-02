@@ -16,16 +16,38 @@ import TermsAndConditions from './pages/TermsAndConditions';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import SupplierTermsAndConditions from './pages/SupplierTermsAndConditions';
 
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value || '');
+  } catch {
+    return value || '';
+  }
+}
+
+function normalizeUrlSegment(value) {
+  return safeDecode(value)
+    .toLowerCase()
+    .replace(/%20/g, '-')
+    .replace(/\s+/g, '-');
+}
+
+export function hasContactUsInUrl(pathname, hash) {
+  const normalizedPath = normalizeUrlSegment(pathname);
+  const normalizedHash = normalizeUrlSegment(hash).replace(/^#\/?/, '');
+  return (
+    /(^|\/)contact-us(\/|$)/.test(normalizedPath) ||
+    /(^|\/)contact-us(\/|$)/.test(normalizedHash)
+  );
+}
+
 export function resolveRoute(pathname, hash) {
   let p = (pathname || '').toLowerCase().replace(/\/+$/, '') || '/';
   // Strip language prefix /en or /ar
   p = p.replace(/^\/(en|ar)(\/|$)/, '/').replace(/\/+$/, '') || '/';
-  const decodedP = decodeURIComponent(p);
-  const normalizedP = decodedP.replace(/%20/g, '-').replace(/\s+/g, '-');
+  let normalizedP = normalizeUrlSegment(p).replace(/\/contact-us(?=\/|$)/g, '') || '/';
 
   const rawHash = (hash || '').toLowerCase().replace(/^#\/?/, '');
-  const decodedHash = decodeURIComponent(rawHash);
-  const normalizedHash = decodedHash.replace(/%20/g, '-').replace(/\s+/g, '-');
+  let normalizedHash = normalizeUrlSegment(rawHash).replace(/(^|\/)contact-us(?=\/|$)/g, '');
 
   if (normalizedP === '/terms' || normalizedP === '/terms-and-conditions' || normalizedHash === 'terms' || normalizedHash === 'terms-and-conditions') {
     return '/terms-and-conditions';
@@ -55,24 +77,55 @@ function MainApp() {
     resolveRoute(window.location.pathname, window.location.hash)
   );
 
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(() =>
+    hasContactUsInUrl(window.location.pathname, window.location.hash)
+  );
 
   const openContactModal = () => setIsContactModalOpen(true);
-  const closeContactModal = () => setIsContactModalOpen(false);
+
+  const closeContactModal = () => {
+    setIsContactModalOpen(false);
+    if (hasContactUsInUrl(window.location.pathname, window.location.hash)) {
+      const nextPath =
+        window.location.pathname
+          .replace(/\/contact-us(?=\/|$)/gi, '')
+          .replace(/\/+$/, '') || '/';
+      const nextHash = hasContactUsInUrl('', window.location.hash)
+        ? ''
+        : window.location.hash;
+      const nextUrl = nextPath + window.location.search + nextHash;
+      const nextRoute = resolveRoute(nextPath, nextHash);
+      setCurrentRoute(nextRoute);
+      window.history.replaceState({ lang, route: nextRoute }, '', nextUrl);
+    }
+  };
 
   const handleNavigate = (path, hashTarget) => {
+    const wantsContactModal = hasContactUsInUrl(path, hashTarget);
     const targetRoute = resolveRoute(path, hashTarget);
-    const targetPath = `/${lang}${targetRoute === '/' ? '' : targetRoute}`;
-    const targetUrl = targetPath + (hashTarget && targetRoute === '/' ? `#${hashTarget}` : '');
+    const basePath = `/${lang}${targetRoute === '/' ? '' : targetRoute}`;
+    const targetPath = wantsContactModal
+      ? `${basePath === '/' ? '' : basePath}/contact-us`
+      : basePath;
+    const targetUrl =
+      targetPath +
+      (hashTarget && targetRoute === '/' && !wantsContactModal
+        ? `#${hashTarget}`
+        : '');
 
     const currentCleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (currentCleanPath !== targetPath || (targetRoute === '/' && hashTarget)) {
-      window.history.pushState({ lang, route: targetRoute }, '', targetUrl);
+    if (currentCleanPath !== targetPath || (targetRoute === '/' && hashTarget && !wantsContactModal)) {
+      window.history.pushState(
+        { lang, route: wantsContactModal ? '/contact-us' : targetRoute },
+        '',
+        targetUrl
+      );
     }
 
     setCurrentRoute(targetRoute);
+    setIsContactModalOpen(wantsContactModal);
 
-    if (hashTarget) {
+    if (hashTarget && !wantsContactModal) {
       setTimeout(() => {
         const el = document.getElementById(hashTarget);
         if (el) {
@@ -81,7 +134,7 @@ function MainApp() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }, 60);
-    } else {
+    } else if (!wantsContactModal) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -90,6 +143,9 @@ function MainApp() {
     const handlePopState = () => {
       const nextRoute = resolveRoute(window.location.pathname, window.location.hash);
       setCurrentRoute(nextRoute);
+      setIsContactModalOpen(
+        hasContactUsInUrl(window.location.pathname, window.location.hash)
+      );
 
       const urlLang = getLanguageFromUrl();
       if (urlLang && urlLang !== lang) {
@@ -97,7 +153,7 @@ function MainApp() {
       }
 
       const hash = window.location.hash.replace(/^#/, '');
-      if (hash && nextRoute === '/') {
+      if (hash && nextRoute === '/' && !hasContactUsInUrl('', window.location.hash)) {
         setTimeout(() => {
           const el = document.getElementById(hash);
           if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -122,7 +178,9 @@ function MainApp() {
     const shouldIndex = pathname === '/';
 
     // Page title
-    if (currentRoute === '/terms-and-conditions') {
+    if (isContactModalOpen && hasContactUsInUrl(window.location.pathname, window.location.hash)) {
+      document.title = t.meta.contactTitle || t.meta.title;
+    } else if (currentRoute === '/terms-and-conditions') {
       document.title = t.meta.termsTitle;
     } else if (currentRoute === '/privacy-policy') {
       document.title = t.meta.privacyTitle;
@@ -170,7 +228,7 @@ function MainApp() {
     } else {
       canonical?.remove();
     }
-  }, [currentRoute, t]);
+  }, [currentRoute, isContactModalOpen, t]);
 
 
   return (
