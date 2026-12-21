@@ -249,6 +249,11 @@ export const translations = {
         phoneLabel: 'Contact Number (Qatar)',
         phonePlaceholder: '3312 3456',
         messageLabel: 'Message',
+        messageSuggestionsLabel: 'Quick suggestions — click to fill',
+        messagePresets: [
+          'I would like get more information on the supplier registration process',
+          'I would like to source FM suppliers through VEB'
+        ],
         messagePlaceholder: 'Write A Message...',
         submitBtn: 'Send Message',
         submittingBtn: 'Sending Message...',
@@ -552,6 +557,11 @@ export const translations = {
         phoneLabel: 'رقم الهاتف للتواصل (قطر)',
         phonePlaceholder: '3312 3456',
         messageLabel: 'نص الرسالة',
+        messageSuggestionsLabel: 'اقتراحات سريعة — اضغط للتعبئة',
+        messagePresets: [
+          'أرغب في الحصول على مزيد من المعلومات حول عملية تسجيل الموردين',
+          'أرغب في الحصول على مزيد من المعلومات حول عملية تسجيل المشترين'
+        ],
         messagePlaceholder: 'اكتب رسالتك أو استفسارك هنا...',
         submitBtn: 'إرسال الرسالة',
         submittingBtn: 'جارٍ إرسال الرسالة...',

@@ -75,6 +75,16 @@ export default function ContactForm({ onSuccess, isModal = false, lang }) {
     }
   };
 
+  const handlePresetClick = (preset) => {
+    setFormData((prev) => ({
+      ...prev,
+      message: prev.message === preset ? '' : preset
+    }));
+    if (errors.message) {
+      setErrors((prev) => ({ ...prev, message: '' }));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -208,13 +218,46 @@ export default function ContactForm({ onSuccess, isModal = false, lang }) {
 
       <div className="form-group">
         <label>{formT.messageLabel}</label>
-        <textarea
-          name="message"
-          placeholder={formT.messagePlaceholder}
-          value={formData.message}
-          onChange={handleChange}
-          className={errors.message ? 'form-input-error' : ''}
-        ></textarea>
+        <div className={`message-input-box${errors.message ? ' form-input-error' : ''}`}>
+          {!formData.message && formT.messagePresets?.length > 0 && (
+            <div className="form-presets-inside" role="group" aria-label={formT.messageSuggestionsLabel || formT.messageLabel}>
+              {formT.messageSuggestionsLabel && (
+                <span className="form-presets-label">{formT.messageSuggestionsLabel}</span>
+              )}
+              <div className="form-presets-list">
+                {formT.messagePresets.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className="form-preset-btn"
+                    onClick={() => handlePresetClick(preset)}
+                  >
+                    <span>{preset}</span>
+                    <svg
+                      className="form-preset-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="7" y1="17" x2="17" y2="7" />
+                      <polyline points="7 7 17 7 17 17" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <textarea
+            name="message"
+            placeholder={formT.messagePlaceholder}
+            value={formData.message}
+            onChange={handleChange}
+          ></textarea>
+        </div>
         {errors.message && <span className="form-error">{errors.message}</span>}
       </div>
 
